@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redis Interview Questions — Complete Revision Notes</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #f78166;
+    --red: #ff7b72;
+    --green: #7ee787;
+    --blue: #79c0ff;
+    --purple: #d2a8ff;
+    --orange: #ffa657;
+    --yellow: #e3b341;
+    --code-bg: #1c2128;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ── Header ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 54px 24px 48px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent);
+  }
+  .hero h1 {
+    font-size: 2.6rem;
+    color: #fff;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .hero .sub {
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+  .hero .badge {
+    display: inline-block;
+    margin-top: 14px;
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    padding: 5px 18px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── TOC ── */
+  .toc-wrap {
+    max-width: 900px;
+    margin: 32px auto 0;
+    padding: 0 20px;
+  }
+  .toc-wrap details { margin-bottom: 0; }
+  .toc-wrap summary {
+    cursor: pointer;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--blue);
+    padding: 12px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    list-style: none;
+  }
+  .toc-wrap summary::-webkit-details-marker { display: none; }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+    padding: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .toc-grid a {
+    color: var(--blue);
+    text-decoration: none;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 0.92rem;
+    transition: background .15s;
+  }
+  .toc-grid a:hover { background: #1f2a3a; }
+
+  /* ── Main content ── */
+  .container { max-width: 900px; margin: 36px auto 60px; padding: 0 20px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 28px;
+    overflow: hidden;
+    transition: box-shadow .2s;
+  }
+  .card:hover { box-shadow: 0 4px 24px rgba(247,129,102,.08); }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-num {
+    background: var(--accent);
+    color: #000;
+    font-weight: 800;
+    font-size: 0.82rem;
+    min-width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-header h3 {
+    font-size: 1.12rem;
+    color: #f0f6fc;
+    line-height: 1.45;
+  }
+  .card-header h3 .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .tag-core   { background: #388bfd22; color: #58a6ff; border: 1px solid #388bfd44; }
+  .tag-perf   { background: #3fb95022; color: #7ee787; border: 1px solid #3fb95044; }
+  .tag-arch   { background: #d2a8ff22; color: #d2a8ff; border: 1px solid #d2a8ff44; }
+  .tag-ops    { background: #ffa65722; color: #ffa657; border: 1px solid #ffa65744; }
+  .tag-data   { background: #79c0ff22; color: #79c0ff; border: 1px solid #79c0ff44; }
+
+  .card-body { padding: 18px 22px 22px; }
+  .card-body p { margin-bottom: 10px; }
+  .card-body ul { padding-left: 22px; margin: 6px 0 12px; }
+  .card-body li { margin-bottom: 5px; color: var(--muted); }
+  .card-body li strong { color: var(--text); }
+
+  .example {
+    background: #1a2332;
+    border-left: 3px solid var(--green);
+    padding: 10px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 10px;
+    font-size: 0.94rem;
+  }
+  .example::before { content: "💡 Example: "; font-weight: 700; color: var(--green); }
+
+  .diff-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.92rem;
+  }
+  .diff-table th {
+    background: #1c2533;
+    color: var(--blue);
+    padding: 8px 14px;
+    text-align: left;
+    font-weight: 700;
+    border-bottom: 2px solid var(--border);
+  }
+  .diff-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .diff-table tr:nth-child(even) td { background: #0d1117; }
+
+  code {
+    background: var(--code-bg);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--orange);
+    border: 1px solid #30363d;
+  }
+
+  .command-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88rem;
+    overflow-x: auto;
+  }
+  .command-block .prompt { color: var(--muted); }
+  .command-block .cmd { color: var(--blue); }
+  .command-block .arg { color: var(--green); }
+
+  /* ── Strategy cards grid ── */
+  .strategy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .strategy-item {
+    background: #1a2332;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .strategy-item h4 { color: var(--purple); font-size: 0.95rem; margin-bottom: 4px; }
+  .strategy-item p  { color: var(--muted); font-size: 0.88rem; margin: 0; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 28px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+  .footer a { color: var(--blue); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.8rem; }
+    .toc-grid { grid-template-columns: 1fr 1fr; }
+    .strategy-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HERO ═══════════ -->
+<header class="hero">
+  <h1>⚡ Redis Interview Questions</h1>
+  <p class="sub">Comprehensive revision notes covering 40 essential Redis interview questions</p>
+  <span class="badge">40 Questions</span>
+  <span class="badge" style="background:var(--green);margin-left:8px;">Source: GeeksforGeeks</span>
+</header>
+
+<!-- ═══════════ TABLE OF CONTENTS ═══════════ -->
+<div class="toc-wrap">
+<details open>
+  <summary>📑 Table of Contents — Jump to any question</summary>
+  <div class="toc-grid">
+    <a href="#q1">1. What is Redis?</a>
+    <a href="#q2">2. Redis vs MySQL</a>
+    <a href="#q3">3. Redis Hashes</a>
+    <a href="#q4">4. Multi-threading &amp; Concurrency</a>
+    <a href="#q5">5. Pub/Sub</a>
+    <a href="#q6">6. Persistence (RDB &amp; AOF)</a>
+    <a href="#q7">7. Transactions</a>
+    <a href="#q8">8. RDB vs AOF</a>
+    <a href="#q9">9. Scaling Redis</a>
+    <a href="#q10">10. Data Types &amp; Use Cases</a>
+    <a href="#q11">11. Redis Keys</a>
+    <a href="#q12">12. Key Eviction</a>
+    <a href="#q13">13. Memory Management</a>
+    <a href="#q14">14. Redis Clustering</a>
+    <a href="#q15">15. When NOT to Use Redis</a>
+    <a href="#q16">16. Monitoring &amp; Debugging</a>
+    <a href="#q17">17. Security</a>
+    <a href="#q18">18. Lua Scripting</a>
+    <a href="#q19">19. Distributed Caching</a>
+    <a href="#q20">20. Persistence Performance</a>
+    <a href="#q21">21. Redis Sentinel</a>
+    <a href="#q22">22. Redis Modules</a>
+    <a href="#q23">23. High Read Optimization</a>
+    <a href="#q24">24. Pipelining</a>
+    <a href="#q25">25. Limitations</a>
+    <a href="#q26">26. Redis vs Memcached</a>
+    <a href="#q27">27. Redis Streams</a>
+    <a href="#q28">28. TTL Feature</a>
+    <a href="#q29">29. EXPIRE / TTL Commands</a>
+    <a href="#q30">30. Cache Hit &amp; Miss</a>
+    <a href="#q31">31. Cache Invalidation</a>
+    <a href="#q32">32. Cache Strategies</a>
+    <a href="#q33">33. Pub/Sub vs Streams</a>
+    <a href="#q34">34. Consistent Hashing</a>
+    <a href="#q35">35. Cache Stampede</a>
+    <a href="#q36">36. Distributed Lock &amp; Redlock</a>
+    <a href="#q37">37. Replication vs Cluster</a>
+    <a href="#q38">38. Cache Expiration</a>
+    <a href="#q39">39. HyperLogLog &amp; Bitmaps</a>
+    <a href="#q40">40. Production Best Practices</a>
+  </div>
+</details>
+</div>
+
+<!-- ═══════════ MAIN CONTENT ═══════════ -->
+<main class="container">
+
+<!-- Q1 -->
+<div class="card" id="q1">
+<div class="card-header"><span class="card-num">1</span><h3>What is Redis and why is it used? <span class="tag tag-core">Core</span></h3></div>
+<div class="card-body">
+  <p><strong>Redis</strong> (Remote Dictionary Server) is an open-source, <strong>in-memory</strong> data store used as a database, cache, and message broker.</p>
+  <ul>
+    <li><strong>In-memory</strong> — stores data in RAM → extremely fast read/write</li>
+    <li>Supports: Strings, Hashes, Lists, Sets, Sorted Sets, Streams, Bitmaps, HyperLogLog</li>
+    <li>Common use cases: <strong>caching</strong>, session management, real-time analytics, pub/sub messaging, leaderboards</li>
+  </ul>
+  <div class="example">A shopping site caches frequently viewed products in Redis so users get instant responses instead of hitting the DB every time.</div>
+</div>
+</div>
+
+<!-- Q2 -->
+<div class="card" id="q2">
+<div class="card-header"><span class="card-num">2</span><h3>Redis vs Traditional Databases (MySQL) <span class="tag tag-core">Core</span></h3></div>
+<div class="card-body">
+  <table class="diff-table">
+    <tr><th>Redis</th><th>MySQL</th></tr>
+    <tr><td>In-memory NoSQL key-value store</td><td>Disk-based relational database</td></tr>
+    <tr><td>Optimized for speed &amp; low latency</td><td>Optimized for structured data &amp; complex SQL</td></tr>
+    <tr><td>Best for <strong>caching, real-time apps</strong></td><td>Best for <strong>transactions, relational data</strong></td></tr>
+    <tr><td>Single-threaded command execution</td><td>Multi-threaded query execution</td></tr>
+  </table>
+  <div class="example">An e-commerce site stores orders in MySQL but caches product details &amp; sessions in Redis for speed.</div>
+</div>
+</div>
+
+<!-- Q3 -->
+<div class="card" id="q3">
+<div class="card-header"><span class="card-num">3</span><h3>What are Redis Hashes? <span class="tag tag-data">Data Structures</span></h3></div>
+<div class="card-body">
+  <p>Redis Hashes store <strong>field-value pairs</strong> under a single key — ideal for representing objects memory-efficiently.</p>
+  <ul>
+    <li>Multiple fields inside one key</li>
+    <li>Perfect for: user profiles, product details, employee records</li>
+  </ul>
+  <div class="command-block"><span class="cmd">HSET</span> <span class="arg">user:101</span> name "John" email "john@example.com" age 30</div>
+  <div class="example">Store a user profile as a hash under key <code>user:101</code> with fields name, email, age.</div>
+</div>
+</div>
+
+<!-- Q4 -->
+<div class="card" id="q4">
+<div class="card-header"><span class="card-num">4</span><h3>Multi-threading &amp; Concurrency in Redis <span class="tag tag-arch">Architecture</span></h3></div>
+<div class="card-body">
+  <p>Redis uses a <strong>single-threaded command execution</strong> model but handles thousands of concurrent clients via <strong>non-blocking I/O multiplexing</strong>.</p>
+  <ul>
+    <li>Commands execute <strong>sequentially</strong> → no race conditions, data consistency guaranteed</li>
+    <li>I/O is <strong>non-blocking</strong> (epoll/kqueue) → high concurrency without threads</li>
+    <li>Atomic operations like <code>INCR</code> are safe by design</li>
+  </ul>
+  <div class="example">Multiple users increment a page-view counter simultaneously — Redis processes each <code>INCR</code> atomically, so the count stays accurate.</div>
+</div>
+</div>
+
+<!-- Q5 -->
+<div class="card" id="q5">
+<div class="card-header"><span class="card-num">5</span><h3>What is Pub/Sub in Redis? <span class="tag tag-arch">Messaging</span></h3></div>
+<div class="card-body">
+  <p><strong>Publish/Subscribe</strong> — publishers send messages to <strong>channels</strong>, subscribers receive from channels they've subscribed to. Used for real-time communication.</p>
+  <ul>
+    <li>Publishers don't know who the subscribers are (decoupled)</li>
+    <li>Messages are <strong>fire-and-forget</strong> — not persisted</li>
+    <li>Key commands: <code>PUBLISH</code>, <code>SUBSCRIBE</code>, <code>PSUBSCRIBE</code> (pattern)</li>
+  </ul>
+  <div class="example">A chat app uses Redis Pub/Sub to instantly deliver messages to all users in the same chat channel.</div>
+</div>
+</div>
+
+<!-- Q6 -->
+<div class="card" id="q6">
+<div class="card-header"><span class="card-num">6</span><h3>Persistence in Redis (RDB &amp; AOF) <span class="tag tag-ops">Operations</span></h3></div>
+<div class="card-body">
+  <p>Two mechanisms ensure data survives restarts:</p>
+  <ul>
+    <li><strong>RDB</strong> (Redis Database Backup) — periodic <strong>point-in-time snapshots</strong> to disk. Fast recovery, good for backups.</li>
+    <li><strong>AOF</strong> (Append Only File) — logs <strong>every write operation</strong>. Better durability, minimal data loss.</li>
+  </ul>
+  <div class="example">E-commerce app: RDB for daily backups, AOF to recover recent orders after a crash.</div>
+</div>
+</div>
+
+<!-- Q7 -->
+<div class="card" id="q7">
+<div class="card-header"><span class="card-num">7</span><h3>Redis Transactions <span class="tag tag-core">Core</span></h3></div>
+<div class="card-body">
+  <p>Group multiple commands into a single <strong>atomic</strong> unit using <code>MULTI</code>/<code>EXEC</code>. All queued commands execute sequentially without interruption.</p>
+  <ul>
+    <li><code>MULTI</code> — start transaction</li>
+    <li><code>EXEC</code> — execute all queued commands</li>
+    <li><code>DISCARD</code> — abort transaction</li>
+    <li><code>WATCH</code> — optimistic locking (aborts if watched key changes)</li>
+  </ul>
+  <div class="example">Banking: debit one account and credit another in a single transaction — both or neither.</div>
+</div>
+</div>
+
+<!-- Q8 -->
+<div class="card" id="q8">
+<div class="card-header"><span class="card-num">8</span><h3>RDB vs AOF — Detailed Comparison <span class="tag tag-ops">Operations</span></h3></div>
+<div class="card-body">
+  <table class="diff-table">
+    <tr><th>RDB</th><th>AOF</th></tr>
+    <tr><td>Periodic snapshots</td><td>Logs every write operation</td></tr>
+    <tr><td>Faster recovery, less I/O</td><td>Slower recovery, more disk usage</td></tr>
+    <tr><td>May lose data since last snapshot</td><td>Minimal data loss (fsync policies)</td></tr>
+    <tr><td>Good for backups</td><td>Good for durability</td></tr>
+    <tr><td>Faster restarts (load snapshot)</td><td>Slower restarts (replay log)</td></tr>
+  </table>
+  <div class="example">Social media platform: RDB for daily backups; AOF to preserve recent posts on failure.</div>
+</div>
+</div>
+
+<!-- Q9 -->
+<div class="card" id="q9">
+<div class="card-header"><span class="card-num">9</span><h3>How to Scale Redis <span class="tag tag-arch">Architecture</span></h3></div>
+<div class="card-body">
+  <p>Three scaling approaches:</p>
+  <ul>
+    <li><strong>Replication</strong> — read replicas distribute read traffic, improve availability</li>
+    <li><strong>Redis Sentinel</strong> — automatic failover, high availability</li>
+    <li><strong>Redis Cluster</strong> — data sharded across nodes, horizontal scaling &amp; fault tolerance</li>
+  </ul>
+  <div class="example">Video streaming: Redis Cluster distributes millions of user sessions; read replicas handle frequent reads.</div>
+</div>
+</div>
+
+<!-- Q10 -->
+<div class="card" id="q10">
+<div class="card-header"><span class="card-num">10</span><h3>Redis Data Types &amp; Their Use Cases <span class="tag tag-data">Data Structures</span></h3></div>
+<div class="card-body">
+  <table class="diff-table">
+    <tr><th>Type</th><th>Use Case</th></tr>
+    <tr><td><strong>Strings</strong></td><td>Caching, counters, simple K-V</td></tr>
+    <tr><td><strong>Hashes</strong></td><td>User profiles, objects</td></tr>
+    <tr><td><strong>Lists</strong></td><td>Queues, stacks, message queues</td></tr>
+    <tr><td><strong>Sets</strong></td><td>Unique values, tags, friend lists</td></tr>
+    <tr><td><strong>Sorted Sets</strong></td><td>Leaderboards, priority queues, rankings</td></tr>
+    <tr><td><strong>Streams</strong></td><td>Event streaming, real-time messaging</td></tr>
+    <tr><td><strong>Bitmaps</strong></td><td>User activity tracking, feature flags</td></tr>
+    <tr><td><strong>HyperLogLog</strong></td><td>Unique counting (approx.), analytics</td></tr>
+  </table>
+  <div class="example">Gaming app: Sorted Sets → leaderboard, Hashes → player profiles, Lists → matchmaking queues.</div>
+</div>
+</div>
+
+<!-- Q11 -->
+<div class="card" id="q11">
+<div class="card-header"><span class="card-num">11</span><h3>How Redis Uses Keys <span class="tag tag-data">Data Modeling</span></h3></div>
+<div class="card-body">
+  <p>Keys are <strong>unique identifiers</strong> for every value in Redis. A key can reference any data type.</p>
+  <ul>
+    <li>Should be <strong>unique, descriptive, consistently named</strong></li>
+    <li>Common pattern: <code>object-type:id</code> — e.g., <code>user:101</code>, <code>product:205</code>, <code>cart:101</code></li>
+    <li>Keys are binary-safe — can be up to 512 MB</li>
+  </ul>
+  <div class="example">E-commerce keys: <code>user:101</code> (profile), <code>product:205</code> (details), <code>cart:101</code> (shopping cart).</div>
+</div>
+</div>
+
+<!-- Q12 -->
+<div class="card" id="q12">
+<div class="card-header"><span class="card-num">12</span><h3>Key Eviction — What &amp; How <span class="tag tag-ops">Operations</span></h3></div>
+<div class="card-body">
+  <p>When Redis hits the <strong>maxmemory</strong> limit, it automatically removes keys based on the configured <strong>eviction policy</strong>.</p>
+  <table class="diff-table">
+    <tr><th>Policy</th><th>Behavior</th></tr>
+    <tr><td><code>allkeys-lru</code></td><td>Evict least recently used keys (all keys)</td></tr>
+    <tr><td><code>volatile-lru</code></td><td>Evict LRU among keys with TTL set</td></tr>
+    <tr><td><code>allkeys-random</code></td><td>Random eviction (all keys)</td></tr>
+    <tr><td><code>volatile-ttl</code></td><td>Evict keys with shortest TTL</td></tr>
+    <tr><td><code>noeviction</code></td><td>Return error on write when full</td></tr>
+    <tr><td><code>allkeys-lfu</code></td><td>Evict least frequently used keys</td></tr>
+  </table>
+  <div class="command-block"><span class="cmd">CONFIG SET</span> <span class="arg">maxmemory-policy allkeys-lru</span></div>
+  <div class="example">News site: <code>allkeys-lru</code> removes least recently read cached articles, keeping popular content hot.</div>
+</div>
+</div>
+
+<!-- Q13 -->
+<div class="card" id="q13">
+<div class="card-header"><span class="card-num">13</span><h3>How Redis Manages Memory <span class="tag tag-ops">Operations</span></h3></div>
+<div class="card-body">
+  <ul>
+    <li>Uses <strong>jemalloc</strong> memory allocator — optimized data structures for low overhead</li>
+    <li><code>maxmemory</code> directive caps memory usage</li>
+    <li>Eviction policies automatically free memory when the limit is hit</li>
+    <li>Memory-efficient encodings: ziplist, intset for small collections</li>
+  </ul>
+  <div class="example">Social media app sets <code>maxmemory 4gb</code> with <code>allkeys-lru</code> — least recently accessed cached data is removed when memory is full.</div>
+</div>
+</div>
+
+<!-- Q14 -->
+<div class="card" id="q14">
+<div class="card-header"><span class="card-num">14</span><h3>Redis Clustering <span class="tag tag-arch">Architecture</span></h3></div>
+<div class="card-body">
+  <p><strong>Redis Cluster</strong> automatically <strong>shards</strong> data across multiple nodes using hash slots (16384 slots).</p>
+  <ul>
+    <li>Each node owns a subset of hash slots</li>
+    <li>Clients can talk to any node — the node redirects if needed</li>
+    <li>Provides <strong>horizontal scaling, fault tolerance</strong> (continues serving if a node fails, with replicas)</li>
+    <li>Minimum 3 master nodes recommended</li>
+  </ul>
+  <div class="example">Video streaming platform: Cluster distributes millions of user sessions across nodes for fast access &amp; high availability.</div>
+</div>
+</div>
+
+<!-- Q15 -->
+<div class="card" id="q15">
+<div class="card-header"><span class="card-num">15</span><h3>When NOT to Use Redis <span class="tag tag-core">Core</span></h3></div>
+<div class="card-body">
+  <p>Redis is <strong>not</strong> suitable when you need:</p>
+  <ul>
+    <li><strong>Complex relational queries</strong> — joins, multi-table relationships → use MySQL/PostgreSQL</li>
+    <li><strong>ACID transactions</strong> with full guarantees → use relational DBs</li>
+    <li><strong>Datasets larger than RAM</strong> — Redis is memory-bound</li>
+    <li><strong>Long-term archival storage</strong> — use object storage (S3) or disk DBs</li>
+  </ul>
+  <div class="example">Banking system with financial transactions requiring ACID compliance → PostgreSQL, not Redis.</div>
+</div>
+</div>
+
+<!-- Q16 -->
+<div class="card" id="q16">
+<div class="card-header"><span class="card-num">16</span><h3>Monitoring &amp; Debugging Performance <span class="tag tag-ops">Operations</span></h3></div>
+<div class="card-body">
+  <p>Redis provides built-in tools and integrates with external monitoring:</p>
+  <ul>
+    <li><code>MONITOR</code> — real-time stream of all commands (debugging, but has perf impact)</li>
+    <li><code>SLOWLOG</code> — logs commands exceeding a threshold (e.g., <code>SLOWLOG GET 10</code>)</li>
+    <li><code>INFO</code> — server statistics (memory, connections, CPU, replication)</li>
+    <li><strong>External:</strong> Prometheus + Grafana for dashboards, alerts, historical trends</li>
+  </ul>
+  <div class="example">App experiencing slow responses → check <code>SLOWLOG</code> to identify commands taking too long, then optimize.</div>
+</div>
+</div>
+
+<!-- Q17 -->
+<div class="card" id="q17">
+<div class="card-header"><span class="card-num">17</span><h3>Redis Security Features <span class="tag tag-ops">Operations</span></h3></div>
+<div class="card-body">
+  <ul>
+    <li><strong>Authentication:</strong> <code>requirepass</code> (legacy) or <strong>ACLs</strong> (Redis 6+) for fine-grained user permissions</li>
+    <li><strong>SSL/TLS</strong> encryption for data in transit</li>
+    <li><strong>Command renaming/disable</strong> — rename dangerous commands like <code>FLUSHALL</code>, <code>CONFIG</code></li>
+    <li>Always deploy Redis within a <strong>trusted network</strong> (never expose to public internet)</li>
+  </ul>
+  <div class="example">Banking app: password auth + SSL/TLS + restrict admin commands to authorized users only.</div>
+</div>
+</div>
+
+<!-- Q18 -->
+<div class="card" id="q18">
+<div class="card-header"><span class="card-num">18</span><h3>Lua Scripting in Redis <span class="tag tag-perf">Performance</span></h3></div>
+<div class="card-body">
+  <p>Lua scripts execute <strong>atomically</strong> on the Redis server — reduces network round trips and ensures consistency.</p>
+  <ul>
+    <li>Use <code>EVAL</code> or <code>EVALSHA</code> (with <code>SCRIPT LOAD</code>)</li>
+    <li>Entire script runs as a single atomic operation — no other command interleaves</li>
+    <li>Great for: conditional updates, check-and-set patterns, complex multi-step operations</li>
+  </ul>
+  <div class="example">E-commerce: Lua script checks stock AND decrements inventory atomically — prevents overselling during high traffic.</div>
+</div>
+</div>
+
+<!-- Q19 -->
+<div class="card" id="q19">
+<div class="card-header"><span class="card-num">19</span><h3>Distributed Caching with Redis <span class="tag tag-arch">Architecture</span></h3></div>
+<div class="card-body">
+  <p>Redis serves as a <strong>centralized caching layer</strong> in distributed systems to reduce DB load and improve performance.</p>
+  <ul>
+    <li><strong>Consistent hashing</strong> distributes keys evenly across cache nodes</li>
+    <li><strong>Redis Cluster</strong> — built-in sharding + replication</li>
+    <li><strong>Replication</strong> — read replicas for scaling reads</li>
+    <li>Minimizes cache misses during node addition/removal</li>
+  </ul>
+  <div class="example">E-commerce platform: Redis Cluster caches product info across nodes for fast access during peak traffic.</div>
+</div>
+</div>
+
+<!-- Q20 -->
+<div class="card" id="q20">
+<div class="card-header"><span class="card-num">20</span><h3>Persistence Settings &amp; Performance Impact <span class="tag tag-perf">Performance</span></h3></div>
+<div class="card-body">
+  <table class="diff-table">
+    <tr><th>Aspect</th><th>RDB</th><th>AOF</th></tr>
+    <tr><td>Performance</td><td>Faster, less resource usage</td><td>Slightly slower writes (depends on fsync)</td></tr>
+    <tr><td>Disk usage</td><td>Lower</td><td>Higher (log grows, needs rewrite)</td></tr>
+    <tr><td>Data durability</td><td>May lose data since last snapshot</td><td>Better (fsync every second = minimal loss)</td></tr>
+    <tr><td>Recovery speed</td><td>Faster</td><td>Slower (replay all commands)</td></tr>
+  </table>
+  <div class="example">Financial app → AOF for minimal data loss. Caching-only app → RDB for speed &amp; easy backups.</div>
+</div>
+</div>
+
+<!-- Q21 -->
+<div class="card" id="q21">
+<div class="card-header"><span class="card-num">21</span><h3>Redis Sentinel — High Availability <span class="tag tag-arch">Architecture</span></h3></div>
+<div class="card-body">
+  <p><strong>Redis Sentinel</strong> provides <strong>automatic failover</strong> without human intervention.</p>
+  <ul>
+    <li><strong>Monitoring</strong> — constantly checks if master &amp; replicas are healthy</li>
+    <li><strong>Automatic failover</strong> — if master fails, promotes a replica to master</li>
+    <li><strong>Notification</strong> — alerts administrators about failures</li>
+    <li><strong>Configuration provider</strong> — clients query Sentinel to discover the current master</li>
+  </ul>
+  <div class="example">Online banking: Sentinel auto-switches to a replica if the primary fails — users experience no interruption.</div>
+</div>
+</div>
+
+<!-- Q22 -->
+<div class="card" id="q22">
+<div class="card-header"><span class="card-num">22</span><h3>Redis Modules <span class="tag tag-data">Extensions</span></h3></div>
+<div class="card-body">
+  <p>Redis Modules extend Redis without modifying its core — add new data types and capabilities.</p>
+  <table class="diff-table">
+    <tr><th>Module</th><th>Purpose</th></tr>
+    <tr><td><strong>RediSearch</strong></td><td>Full-text search, secondary indexing</td></tr>
+    <tr><td><strong>RedisJSON</strong></td><td>Native JSON storage &amp; querying</td></tr>
+    <tr><td><strong>RedisGraph</strong></td><td>Graph database (Cypher queries)</td></tr>
+    <tr><td><strong>RedisTimeSeries</strong></td><td>Time-series data with aggregation</td></tr>
+    <tr><td><strong>RedisBloom</strong></td><td>Probabilistic data structures (Bloom/Cuckoo filters)</td></tr>
+  </table>
+  <div class="example">E-commerce: RediSearch for product search, RedisJSON for storing &amp; querying product details in JSON.</div>
+</div>
+</div>
+
+<!-- Q23 -->
+<div class="card" id="q23">
+<div class="card-header"><span class="card-num">23</span><h3>Optimizing Redis for High Read Volumes <span class="tag tag-perf">Performance</span></h3></div>
+<div class="card-body">
+  <ul>
+    <li><strong>Read replicas</strong> — distribute read traffic, primary handles only writes</li>
+    <li><strong>Redis Cluster</strong> — shard reads across multiple nodes</li>
+    <li><strong>Efficient caching policies</strong> — use LRU/LFU to keep hot data in memory</li>
+    <li><strong>Pipelining</strong> — batch read commands to reduce network RTT</li>
+  </ul>
+  <div class="example">Social media: user profile &amp; feed requests → read replicas; primary handles new posts/comments.</div>
+</div>
+</div>
+
+<!-- Q24 -->
+<div class="card" id="q24">
+<div class="card-header"><span class="card-num">24</span><h3>Redis Pipelining <span class="tag tag-perf">Performance</span></h3></div>
+<div class="card-body">
+  <p><strong>Pipelining</strong> sends multiple commands in a single request without waiting for individual responses — drastically reduces network latency.</p>
+  <ul>
+    <li>Client sends batch → server processes all → returns all responses</li>
+    <li>Not the same as transactions — no atomicity guarantee</li>
+    <li>Ideal for bulk inserts, batch updates, mass reads</li>
+  </ul>
+  <div class="example">Gaming app: update 1000 player scores in one pipeline instead of 1000 separate round-trips → massive throughput gain.</div>
+</div>
+</div>
+
+<!-- Q25 -->
+<div class="card" id="q25">
+<div class="card-header"><span class="card-num">25</span><h3>Limitations of Redis <span class="tag tag-core">Core</span></h3></div>
+<div class="card-body">
+  <ul>
+    <li><strong>Dataset limited by RAM</strong> — cannot store data larger than available memory</li>
+    <li><strong>No complex joins or relational queries</strong> — no SQL, no foreign keys</li>
+    <li><strong>Single-threaded</strong> — one long-running command blocks others</li>
+    <li><strong>No built-in authentication granularity</strong> (pre-Redis 6, now improved with ACLs)</li>
+  </ul>
+  <div class="example">Video streaming: Redis caches sessions &amp; recommendations; large video files → S3, relational data → MySQL.</div>
+</div>
+</div>
+
+<!-- Q26 -->
+<div class="card" id="q26">
+<div class="card-header"><span class="card-num">26</span><h3>Redis vs Memcached <span class="tag tag-core">Core</span></h3></div>
+<div class="card-body">
+  <table class="diff-table">
+    <tr><th>Redis</th><th>Memcached</th></tr>
+    <tr><td>Multiple data structures</td><td>Simple key-value only</td></tr>
+    <tr><td>Persistence (RDB/AOF)</td><td>No persistence</td></tr>
+    <tr><td>Replication, Pub/Sub, Cluster</td><td>No built-in replication</td></tr>
+    <tr><td>Lua scripting, transactions</td><td>No scripting</td></tr>
+    <tr><td>Single-threaded</td><td>Multi-threaded (better raw throughput for simple K-V)</td></tr>
+    <tr><td>Larger feature set</td><td>Minimal, focused on speed</td></tr>
+  </table>
+  <div class="example">Redis → user sessions + leaderboards. Memcached → simple web page / query result caching.</div>
+</div>
+</div>
+
+<!-- Q27 -->
+<div class="card" id="q27">
+<div class="card-header"><span class="card-num">27</span><h3>Redis Streams <span class="tag tag-data">Data Structures</span></h3></div>
+<div class="card-body">
+  <p><strong>Redis Streams</strong> is an append-only log data structure for <strong>event-driven applications</strong> and message queues.</p>
+  <ul>
+    <li>Messages stored in order, support <strong>multiple consumer groups</strong></li>
+    <li><strong>Persistent</strong> — messages stay until acknowledged/trimmed</li>
+    <li>Commands: <code>XADD</code>, <code>XREAD</code>, <code>XGROUP</code>, <code>XACK</code></li>
+    <li>Use cases: event streaming, task queues, log processing, real-time analytics</li>
+  </ul>
+  <div class="example">Food delivery: order events flow through Streams — payment, delivery, notification services each consume independently.</div>
+</div>
+</div>
+
+<!-- Q28 -->
+<div class="card" id="q28">
+<div class="card-header"><span class="card-num">28</span><h3>TTL (Time To Live) Feature <span class="tag tag-data">Data Management</span></h3></div>
+<div class="card-body">
+  <p><strong>TTL</strong> automatically removes a key after a specified time — essential for temporary data management.</p>
+  <ul>
+    <li>Set expiration: <code>EXPIRE key seconds</code>, <code>SETEX key seconds value</code></li>
+    <li>Check remaining time: <code>TTL key</code></li>
+    <li>Remove expiration: <code>PERSIST key</code></li>
+    <li>Common for: caches, sessions, auth tokens, rate limiting</li>
+  </ul>
+  <div class="example">Web app: set 30-minute TTL on user sessions → inactive sessions auto-deleted, freeing memory.</div>
+</div>
+</div>
+
+<!-- Q29 -->
+<div class="card" id="q29">
+<div class="card-header"><span class="card-num">29</span><h3>EXPIRE, PEXPIRE, TTL &amp; PTTL Commands <span class="tag tag-data">Commands</span></h3></div>
+<div class="card-body">
+  <table class="diff-table">
+    <tr><th>Command</th><th>Purpose</th></tr>
+    <tr><td><code>EXPIRE key 30</code></td><td>Set TTL in <strong>seconds</strong></td></tr>
+    <tr><td><code>PEXPIRE key 30000</code></td><td>Set TTL in <strong>milliseconds</strong></td></tr>
+    <tr><td><code>EXPIREAT key timestamp</code></td><td>Set expiration at Unix timestamp (seconds)</td></tr>
+    <tr><td><code>PEXPIREAT key ms-timestamp</code></td><td>Set expiration at Unix timestamp (milliseconds)</td></tr>
+    <tr><td><code>TTL key</code></td><td>Get remaining TTL in <strong>seconds</strong> (-1 = no TTL, -2 = expired/missing)</td></tr>
+    <tr><td><code>PTTL key</code></td><td>Get remaining TTL in <strong>milliseconds</strong></td></tr>
+  </table>
+  <div class="example">Session management: <code>EXPIRE session:101 1800</code> (30 min), check with <code>TTL session:101</code>.</div>
+</div>
+</div>
+
+<!-- Q30 -->
+<div class="card" id="q30">
+<div class="card-header"><span class="card-num">30</span><h3>Cache Hit &amp; Cache Miss <span class="tag tag-perf">Performance</span></h3></div>
+<div class="card-body">
+  <p><strong>Fundamental caching concepts:</strong></p>
+  <ul>
+    <li><strong>Cache Hit</strong> — data found in Redis → served immediately with <strong>low latency</strong> (sub-ms)</li>
+    <li><strong>Cache Miss</strong> — data NOT in Redis → fetch from DB, <strong>store in Redis</strong>, return to client</li>
+    <li><strong>Hit Ratio</strong> = hits / (hits + misses) — key metric for cache effectiveness</li>
+  </ul>
+  <div class="example">User requests product page: if in Redis → Cache Hit (fast). If not → fetch from DB + cache it → Cache Miss (slower).</div>
+</div>
+</div>
+
+<!-- Q31 -->
+<div class="card" id="q31">
+<div class="card-header"><span class="card-num">31</span><h3>Cache Invalidation <span class="tag tag-data">Data Management</span></h3></div>
+<div class="card-body">
+  <p><strong>Cache invalidation</strong> removes or updates stale cached data to ensure <strong>data consistency</strong> between cache and source of truth.</p>
+  <ul>
+    <li>Prevents serving <strong>stale/outdated</strong> data to users</li>
+    <li>Strategies: TTL-based, event-driven (invalidate on DB write), write-through</li>
+    <li>Hard problem: "There are only two hard things in Computer Science: cache invalidation and naming things" — Phil Karlton</li>
+  </ul>
+  <div class="example">E-commerce: product price updated in DB → invalidate cached product in Redis → next request fetches fresh price.</div>
+</div>
+</div>
+
+<!-- Q32 -->
+<div class="card" id="q32">
+<div class="card-header"><span class="card-num">32</span><h3>Cache Strategies <span class="tag tag-arch">Architecture</span></h3></div>
+<div class="card-body">
+  <div class="strategy-grid">
+    <div class="strategy-item">
+      <h4>🔹 Cache-Aside</h4>
+      <p>App checks cache first; on miss, loads from DB and caches. Most common. Lazy loading.</p>
+    </div>
+    <div class="strategy-item">
+      <h4>🔹 Write-Through</h4>
+      <p>Write to cache AND DB simultaneously. Cache always consistent but higher write latency.</p>
+    </div>
+    <div class="strategy-item">
+      <h4>🔹 Write-Back (Write-Behind)</h4>
+      <p>Write to cache first; async flush to DB. Fast writes, risk of data loss.</p>
+    </div>
+    <div class="strategy-item">
+      <h4>🔹 Write-Around</h4>
+      <p>Write directly to DB, bypass cache. Cache populated on read. Avoids cache pollution from write-heavy data.</p>
+    </div>
+  </div>
+  <div class="example">E-commerce commonly uses Cache-Aside: product data loaded into Redis only when requested → reduces DB load, improves response time.</div>
+</div>
+</div>
+
+<!-- Q33 -->
+<div class="card" id="q33">
+<div class="card-header"><span class="card-num">33</span><h3>Redis Pub/Sub vs Redis Streams <span class="tag tag-arch">Messaging</span></h3></div>
+<div class="card-body">
+  <table class="diff-table">
+    <tr><th>Pub/Sub</th><th>Streams</th></tr>
+    <tr><td>Fire-and-forget (no persistence)</td><td>Persistent message storage</td></tr>
+    <tr><td>Only active subscribers receive messages</td><td>Consumers can read historical messages</td></tr>
+    <tr><td>No consumer groups</td><td>Consumer groups with acknowledgments</td></tr>
+    <tr><td>Best for real-time notifications</td><td>Best for message queues &amp; event processing</td></tr>
+    <tr><td>No message replay</td><td>Supports message replay</td></tr>
+  </table>
+  <div class="example">Chat app → Pub/Sub for live messages. Order processing → Streams for reliable processing even if a consumer is temporarily offline.</div>
+</div>
+</div>
+
+<!-- Q34 -->
+<div class="card" id="q34">
+<div class="card-header"><span class="card-num">34</span><h3>Consistent Hashing in Redis <span class="tag tag-arch">Architecture</span></h3></div>
+<div class="card-body">
+  <p><strong>Consistent Hashing</strong> distributes keys across nodes so that when nodes are added/removed, <strong>only a minimal fraction of keys</strong> need to be remapped.</p>
+  <ul>
+    <li>Uses a <strong>hash ring</strong> — both nodes and keys hash to positions on the ring</li>
+    <li>Key assigned to the <strong>next node clockwise</strong> on the ring</li>
+    <li>Adding/removing a node affects only <strong>K/N</strong> keys (not all)</li>
+    <li>Redis Cluster uses <strong>hash slots</strong> (16384) — a practical variant of consistent hashing</li>
+  </ul>
+  <div class="example">E-commerce: adding a new Redis server → only a small portion of cached product keys are reassigned, minimizing cache misses.</div>
+</div>
+</div>
+
+<!-- Q35 -->
+<div class="card" id="q35">
+<div class="card-header"><span class="card-num">35</span><h3>Cache Stampede &amp; Prevention <span class="tag tag-perf">Performance</span></h3></div>
+<div class="card-body">
+  <p>A <strong>Cache Stampede</strong> happens when many requests hit an expired cache key simultaneously, causing a <strong>thundering herd</strong> of DB queries.</p>
+  <p><strong>Prevention techniques:</strong></p>
+  <ul>
+    <li><strong>Distributed locks</strong> — only one request recomputes, others wait</li>
+    <li><strong>Cache warming</strong> — pre-populate cache before it expires</li>
+    <li><strong>Randomized TTLs</strong> — add jitter so keys don't all expire at once</li>
+    <li><strong>Probabilistic early recomputation</strong> — refresh before expiry</li>
+  </ul>
+  <div class="example">Ticket booking: distributed lock ensures only one request fetches fresh event data from DB; others wait for cache update.</div>
+</div>
+</div>
+
+<!-- Q36 -->
+<div class="card" id="q36">
+<div class="card-header"><span class="card-num">36</span><h3>Distributed Lock &amp; Redlock Algorithm <span class="tag tag-arch">Architecture</span></h3></div>
+<div class="card-body">
+  <p>A <strong>Distributed Lock</strong> ensures only one client accesses a shared resource at a time across a distributed system.</p>
+  <ul>
+    <li>Simple lock: <code>SET lock:resource random-value NX PX 30000</code></li>
+    <li>Release: Lua script checks value before deleting (prevents deleting others' locks)</li>
+    <li><strong>Redlock</strong> — acquires lock on <strong>multiple independent Redis nodes</strong>; lock granted only if majority agree</li>
+    <li>More fault-tolerant than single-instance locking</li>
+  </ul>
+  <div class="example">Ticket booking: distributed lock ensures only one user reserves the last seat — prevents double-booking.</div>
+</div>
+</div>
+
+<!-- Q37 -->
+<div class="card" id="q37">
+<div class="card-header"><span class="card-num">37</span><h3>Redis Replication vs Redis Cluster <span class="tag tag-arch">Architecture</span></h3></div>
+<div class="card-body">
+  <table class="diff-table">
+    <tr><th>Replication</th><th>Cluster</th></tr>
+    <tr><td>All data copied to replicas</td><td>Data sharded — each node stores a <strong>subset</strong></td></tr>
+    <tr><td>Improves <strong>read scalability &amp; availability</strong></td><td>Improves <strong>write scalability &amp; horizontal scaling</strong></td></tr>
+    <tr><td>Single master for writes (with Sentinel failover)</td><td>Multiple masters — each for its own shard</td></tr>
+    <tr><td>All nodes have full dataset</td><td>Total dataset = sum of all shards</td></tr>
+    <tr><td>Good for read-heavy workloads</td><td>Good for large datasets, write-heavy workloads</td></tr>
+  </table>
+  <div class="example">News site: Replication for high read volume. Social media: Cluster for distributing millions of user records.</div>
+</div>
+</div>
+
+<!-- Q38 -->
+<div class="card" id="q38">
+<div class="card-header"><span class="card-num">38</span><h3>How Redis Handles Cache Expiration <span class="tag tag-ops">Operations</span></h3></div>
+<div class="card-body">
+  <p>Redis uses <strong>two complementary expiration strategies</strong>:</p>
+  <ul>
+    <li><strong>Lazy expiration</strong> — when a key is accessed, check if expired; if so, delete it</li>
+    <li><strong>Active expiration</strong> — background task periodically scans keys with TTL and removes expired ones</li>
+    <li>Commands: <code>EXPIRE</code>, <code>PEXPIRE</code>, <code>EXPIREAT</code> — set TTL; <code>TTL</code> — check remaining</li>
+  </ul>
+  <div class="example">E-commerce: 10-min TTL on cached product details. After expiry, Redis auto-removes; next request fetches fresh data from DB.</div>
+</div>
+</div>
+
+<!-- Q39 -->
+<div class="card" id="q39">
+<div class="card-header"><span class="card-num">39</span><h3>HyperLogLog &amp; Bitmaps <span class="tag tag-data">Data Structures</span></h3></div>
+<div class="card-body">
+  <table class="diff-table">
+    <tr><th>HyperLogLog</th><th>Bitmaps</th></tr>
+    <tr><td>Estimates <strong>unique count</strong> (cardinality)</td><td>Stores &amp; manipulates <strong>binary values</strong> (0/1)</td></tr>
+    <tr><td>~12 KB per key, independent of data size</td><td>Very memory-efficient (1 bit per value)</td></tr>
+    <tr><td><strong>Approximate</strong> (0.81% error)</td><td><strong>Exact</strong> values</td></tr>
+    <tr><td>Commands: <code>PFADD</code>, <code>PFCOUNT</code>, <code>PFMERGE</code></td><td>Commands: <code>SETBIT</code>, <code>GETBIT</code>, <code>BITCOUNT</code>, <code>BITOP</code></td></tr>
+    <tr><td>Use: unique visitor counting</td><td>Use: login tracking, feature flags, online status</td></tr>
+  </table>
+  <div class="example">Analytics: HyperLogLog → estimate daily unique visitors. Bitmaps → track which users logged in on a specific day.</div>
+</div>
+</div>
+
+<!-- Q40 -->
+<div class="card" id="q40">
+<div class="card-header"><span class="card-num">40</span><h3>Production Best Practices <span class="tag tag-ops">Operations</span></h3></div>
+<div class="card-body">
+  <p><strong>Key practices for running Redis in production:</strong></p>
+  <ul>
+    <li><strong>High Availability:</strong> Use Redis Cluster or Sentinel for automatic failover</li>
+    <li><strong>Persistence:</strong> Enable AOF for durability; consider RDB + AOF together</li>
+    <li><strong>Monitoring:</strong> Prometheus + Grafana; track memory, hit ratio, latency, connections</li>
+    <li><strong>Memory:</strong> Set <code>maxmemory</code>, configure appropriate eviction policy (usually <code>allkeys-lru</code>)</li>
+    <li><strong>Security:</strong> ACLs, <code>requirepass</code>, TLS, disable dangerous commands, trusted network only</li>
+    <li><strong>Key Naming:</strong> Consistent convention (e.g., <code>namespace:entity:id</code>)</li>
+    <li><strong>Connection Management:</strong> Use connection pooling; avoid excessive connections</li>
+    <li><strong>Avoid Big Keys:</strong> Large keys/hashes slow Redis — keep individual keys under ~10KB</li>
+    <li><strong>Backup:</strong> Regular RDB backups to external storage</li>
+  </ul>
+  <div class="example">Large e-commerce: Cluster + Sentinel, AOF persistence, Prometheus/Grafana monitoring, LRU eviction → fast &amp; reliable caching during peak traffic.</div>
+</div>
+</div>
+
+</main>
+
+<footer class="footer">
+  <p>📝 Revision notes compiled from <a href="https://www.geeksforgeeks.org/system-design/top-25-redis-interview-questions/" target="_blank">GeeksforGeeks — Top Redis Interview Questions</a></p>
+  <p>Structured for quick revision • All 40 questions covered</p>
+</footer>
+
+</body>
+</html>
